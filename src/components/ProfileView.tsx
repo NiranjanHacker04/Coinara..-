@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   User, Mail, ShieldAlert, Award, Copy, Check, Users, HelpCircle, 
-  Settings, LogOut, ChevronRight, MessageSquare, Shield, FileText, Smartphone, Sparkles
+  Settings, LogOut, ChevronRight, MessageSquare, Shield, FileText, Smartphone, Sparkles, Share2
 } from 'lucide-react';
 import { UserProfile } from '../types';
 
@@ -31,6 +31,7 @@ export const ProfileView: React.FC<ProfileProps> = ({
   const [referralErr, setReferralErr] = useState('');
   const [referralSucc, setReferralSucc] = useState('');
   const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   
   // Settings modal triggers
   const [infoModal, setInfoModal] = useState<{ title: string; body: string } | null>(null);
@@ -39,6 +40,25 @@ export const ProfileView: React.FC<ProfileProps> = ({
     navigator.clipboard.writeText(user.referralCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleShareReferral = async () => {
+    const shareData = {
+      title: 'Join me on Coinara!',
+      text: `Join Coinara, the gamified rewards platform! Use my referral code: ${user.referralCode} to get 100 free coins on signup!`,
+      url: window.location.origin
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        console.error('Error sharing:', err);
+      }
+    } else {
+      // Fallback to copy if native sharing is not supported
+      copyReferralCode();
+    }
   };
 
   const handleApplyReferral = (e: React.FormEvent) => {
@@ -155,20 +175,28 @@ export const ProfileView: React.FC<ProfileProps> = ({
             </span>
           </div>
           
-          <button
-            onClick={copyReferralCode}
-            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gold-400/10 hover:bg-gold-400/20 text-gold-400 font-display font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-gold-400/25"
-          >
-            {copied ? (
-              <>
-                <Check size={14} className="text-emerald-400" /> Copied Code!
-              </>
-            ) : (
-              <>
-                <Copy size={14} /> Copy Code
-              </>
-            )}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <button
+              onClick={() => setShowShareModal(true)}
+              className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gold-400 text-black hover:bg-gold-500 font-display font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg"
+            >
+              <Share2 size={14} /> Share
+            </button>
+            <button
+              onClick={copyReferralCode}
+              className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gold-400/10 hover:bg-gold-400/20 text-gold-400 font-display font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-gold-400/25"
+            >
+              {copied ? (
+                <>
+                  <Check size={14} className="text-emerald-400" /> Copied!
+                </>
+              ) : (
+                <>
+                  <Copy size={14} /> Copy Code
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Submit Friend's Referral Code */}
@@ -384,6 +412,56 @@ export const ProfileView: React.FC<ProfileProps> = ({
               >
                 Done
               </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Share Referral Modal */}
+      <AnimatePresence>
+        {showShareModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-170 bg-black/85 flex items-center justify-center p-6 font-sans"
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 10 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 10 }}
+              className="w-full max-w-sm bg-dark-card border border-white/10 rounded-3xl p-6 shadow-2xl relative"
+            >
+              <h4 className="text-lg font-bold text-gold-400 font-display mb-1 text-center">
+                Share Referral Link
+              </h4>
+              <p className="text-xs text-white/50 mb-6 text-center">
+                Send your code directly via social apps to invite friends!
+              </p>
+
+              <div className="bg-[#151515] border border-white/5 rounded-xl p-4 mb-6 text-center">
+                <span className="text-2xl font-mono font-black text-white tracking-widest block">
+                  {user.referralCode}
+                </span>
+                <span className="text-[10px] text-emerald-400 mt-2 font-bold uppercase block">
+                  Both earn 100 coins!
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={handleShareReferral}
+                  className="w-full py-3 rounded-xl bg-gold-400 text-black font-display font-bold text-xs flex items-center justify-center gap-2 hover:bg-gold-500 transition-all cursor-pointer shadow-lg"
+                >
+                  <Share2 size={16} /> Share via Apps
+                </button>
+                <button
+                  onClick={() => setShowShareModal(false)}
+                  className="w-full py-3 rounded-xl border border-white/10 hover:bg-white/5 text-white/80 font-bold text-xs transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}
