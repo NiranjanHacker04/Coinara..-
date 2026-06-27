@@ -1,0 +1,9 @@
+{
+  "name": "Coinara",
+  "short_name": "Coinara",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Watch ads and claim rewards."
+}

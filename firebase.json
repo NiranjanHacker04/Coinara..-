@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "ai-studio-coinara-77807653-3a9b-44a1-b5c4-15c6f9143508",
+    "rules": "firestore.rules"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Coinara",
+  "description": "A premium rewards-based platform where users earn virtual coins through quizzes, lucky spins, daily rewards, and ads, featuring a high-fidelity dark-and-gold design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

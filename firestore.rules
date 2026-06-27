@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn(); // We need to display leaderboard, so allowing signed in users to read
+      allow create: if isOwner(userId) && incoming().keys().hasAll(['uid', 'username', 'email', 'coins', 'rank', 'referralCode', 'createdAt', 'isBlocked']) && incoming().uid == userId;
+      allow update: if isOwner(userId) || isAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid || isAdmin();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && incoming().keys().hasAll(['id', 'userId', 'amount', 'type', 'status', 'timestamp', 'description']) || isAdmin();
+      allow update: if isAdmin();
+    }
+
+    match /withdrawals/{withdrawalId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid || isAdmin();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && incoming().keys().hasAll(['id', 'userId', 'username', 'amountCoins', 'amountINR', 'paymentMethod', 'upiId', 'status', 'timestamp']) || isAdmin();
+      allow update: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && (resource.data.userId in [request.auth.uid, 'all'] || isAdmin());
+      allow create: if isAdmin() || (isSignedIn() && incoming().userId == request.auth.uid);
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile information and wallet balance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "coins": { "type": "number" },
+        "rank": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "referredBy": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "lastSpinTime": { "type": "number" },
+        "lastDailyRewardTime": { "type": "number" },
+        "isBlocked": { "type": "boolean" },
+        "isAdmin": { "type": "boolean" }
+      },
+      "required": ["uid", "username", "email", "coins", "rank", "referralCode", "createdAt", "isBlocked"]
+    },
+    "Transaction": {
+      "title": "Transaction Ledger",
+      "description": "Record of coins earned or spent.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "userId", "amount", "type", "status", "timestamp", "description"]
+    },
+    "WithdrawalRequest": {
+      "title": "Withdrawal Request",
+      "description": "Request to cash out coins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "amountCoins": { "type": "number" },
+        "amountINR": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "upiId": { "type": "string" },
+        "status": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["id", "userId", "username", "amountCoins", "amountINR", "paymentMethod", "upiId", "status", "timestamp"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Push notification for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "title", "body", "timestamp", "type", "read", "userId"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles."
+    },
+    "transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Ledger of all coin transactions."
+    },
+    "withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Cash out requests."
+    },
+    "notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Global and user specific notifications."
+    }
+  }
+}
